@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Desa Bantar Panjang</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="" name="keywords" />
+    <meta content="" name="description" />
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Roboto&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Icon Font Stylesheet -->
+    <link
+      rel="stylesheet"
+      href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+
+    <!-- Libraries Stylesheet -->
+    <link href="lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet" />
+    <link href="lib/lightbox/css/lightbox.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Template Stylesheet -->
+    <link href="css/style.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/leaflet.css" />
+
+    <style>  
+      .navbar {
+        position: fixed !important; /* Pastikan navbar tetap fixed */
+        top: -1px;
+        left: 0;
+        width: 100%;
+        /* border: 2px solid red;  */
+        height: fit-content;
+      }
+      .navbar-brand .m-0 {
+        font-size: 28px;
+      }
+      .subtext {
+        margin: 0px;
+      }
+      .kec {
+        /* border: 2px solid red; */
+        margin-left: 6px;
+      }
+      /* PROFILE DESA */
+      .small-text {
+        font-size: 0.7em; /* Ukuran lebih kecil */
+        font-weight: normal; /* Supaya gak terlalu tebal */
+      }
+
+      .containerProDes {
+        display: flex;
+        width: 80%;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        margin: 0 auto; /* Ini bikin container ke tengah */
+        align-items: center;
+        justify-content: center; /* Biar konten di dalamnya juga tengah */
+      }
+
+      .proDes {
+        width: 50%;
+        padding: 20px;
+      }
+
+      .gmbrDesa {
+        width: 50%;
+      }
+      .gmbrDesa img {
+        width: 100%;
+        height: 90%;
+        border: none;
+      }
+      .proDes h2 {
+        margin-top: 0;
+        color: #222;
+        font-size: 35px;
+      }
+      .proDes p {
+        font-size: 20px;
+      }
+      .proDes table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      .proDes td {
+        padding: 8px 0;
+      }
+      .proDes {
+        font-weight: bold;
+        color: #333;
+      }
+
+      /* CARD WISATA */
+        .containerWisata {
+            max-width: 3000px;
+            margin: auto;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .gridWisata {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 20px;
+        }
+
+        .cardW {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            width: 100%;
+        }
+
+        .cardW img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .cardW:hover img {
+            transform: scale(1.05);
+            cursor: pointer;
+        }
+
+        .cardW .info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+            text-align: left;
+        }
+        /* UMKM CSS */
+        .containerUMKM {
+            max-width: 3000px;
+            margin: auto;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .gridUMKM {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+        }
+        
+        .cardU {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        .cardU img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .cardU:hover img {
+            /* transform: scale(1.05); */
+            cursor: pointer;
+        }
+
+        .cardU .info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+            text-align: left;
+        }
+        .umkm-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            text-align: center;
+            
+            /* Efek transisi */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        }
+
+          .umkm-overlay {
+              position: fixed;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              background: rgba(0, 0, 0, 0.5);
+              
+              /* Efek transisi */
+              opacity: 0;
+              visibility: hidden;
+              transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+          }
+
+          /* Saat popup aktif */
+          .umkm-popup.show {
+              opacity: 1;
+              visibility: visible;
+          }
+
+          .umkm-overlay.show {
+              opacity: 1;
+              visibility: visible;
+          }
+
+          .close-btn {
+               background: red;
+               color: white;
+               padding: 5px 10px;
+               border: none;
+               cursor: pointer;
+               border-radius: 5px;
+          }  
+          @media screen and (max-width: 1025px){
+                .navbar {
+                    padding-inline: 30px !important;
+                }
+                .navbar-brand .m-0 {
+                    font-size: 23px;
+                }
+                .navbar-brand .subtext {
+                    font-size: 18px;
+                    margin: 0px !important;
+                }
+                .navbar-brand .fa {
+                    font-size: 20px !important;
+                }
+                .p-3 h4{
+                    font-size: 16px;
+                }
+                .p-3 h1 {
+                    font-size: 25px;
+                }
+                
+                .text-white.display-3 {
+                  /* border: 2px solid red; */
+                  font-size: 35px;
+                }
+                .mx-auto h3 {
+                    font-size: 20px;
+                }
+                .gridWisata {
+                  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+                  height: 675px;
+                  padding: 15px;
+                }
+                .mx-auto.text-center.mb-5.wisata, .mx-auto.text-center.mb-5.umkm{
+                  margin-bottom: 0px !important;
+                }
+            }
+
+          @media (min-width: 310px) and (max-width: 469px) {
+            /* FOOTER */
+            .footer-item h4 {
+                    /* border: 2px solid red; */
+                    font-size: 16px; /* Mengecilkan ukuran heading */
+                }
+
+                .footer-item a {
+                    /* border: 2px solid red; */
+                    font-size: 14px; /* Mengecilkan ukuran teks */
+                }
+
+                .footer-item i {
+                    font-size: 14px; /* Mengecilkan ikon */
+                }
+
+                .footer .btn-square {
+                    /* border: 2px solid red; */
+                    width: 25px !important; /* Mengecilkan tombol sosial media */
+                    height: 25px;
+                    font-size: 14px;
+                    padding: 4px;
+                }
+                /* COPYRIGHT */
+                .container-fluid.copyright .container .col-md-6 {
+                    font-size: 12px;
+                }
+                .container-fluid.copyright .container .col-md-6 i, .text-white {
+                    font-size: 12px;
+                }
+            }
+            @media (max-width: 321px){
+                /* NAVBAR */
+                .mx-auto h5 {
+                    font-size: 13px;
+                }
+                .mx-auto h1 {
+                    font-size: 19px;
+                }
+                .navbar-brand .fa { 
+                    font-size: 20px !important; 
+                    margin-right: 5px !important;
+                }
+                .navbar-brand h1 {
+                    font-size: 15px !important;
+                    color: #ffff !important;
+                }
+                .navbar-brand h1 .subtext {
+                    font-size: 13px !important;
+                    margin: 0px !important;
+                    color: #ffff !important;
+                }
+                .navbar-toggler  {
+                    font-size: 15px;
+                    padding: 0.3rem 0.6rem !important; 
+                    color: #ffff !important;
+                    border-color: #ffff !important;
+                }
+                .collapse {
+                    font-size: 20px;
+                }
+                .proDes h2 {
+                  margin-top: 0;
+                  color: #222;
+                  font-size: 18px;
+                  /* border: 2px solid blue; */
+                }
+                .proDes p {
+                  font-size: 12px;
+                  /* border: 2px solid blue; */
+                }
+                .proDes table {
+                  width: 100%;
+                  border-collapse: collapse;
+                  /* border: 2px solid blue; */
+                  font-size: 12px;
+                }
+                .proDes td {
+                  padding: 8px 0;
+                }
+                .proDes {
+                  font-weight: bold;
+                  color: #333;
+                }
+                
+                /* HERO */
+                .container-fluid.bg-breadcrumb {
+                    height: 60% !important;
+                }
+
+               /* WISATA */
+                .mx-auto.text-center.mb-5.wisata {
+                  margin-bottom: 0px !important;
+                }
+               .containerWisata {
+                  padding: 2px;
+                  /* border: 2px solid red !important; */
+                  width: 100%;
+                }
+                .gridWisata {
+                  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                  height: 700px;
+                  padding-inline: 17px;
+                }
+                .cardW .info {
+                  font-size: 15px;
+                }
+
+                /* UMKM */
+                .mx-auto h5 {
+                    font-size: 15px;
+                }
+                .mx-auto.text-center.mb-5.umkm {
+                    margin-bottom: 0px !important;
+                }
+                .containerUMKM {
+                  padding-block: 15px !important;
+                  padding-inline: 17px !important;
+                }
+                .gridUMKM {
+                  /* border: 2px solid blue; */
+                  /* padding: 5px; */
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+                  height: 450px;
+                  gap: 20px;
+                }
+                .cardU .info {
+                  font-size: 15px;
+                }
+            }
+            @media (min-width: 322px) and (max-width: 380px) {
+                /* NAVBAR */
+                .mx-auto h5 {
+                    font-size: 15px;
+                }
+                .mx-auto h1 {
+                    font-size: 19px;
+                }
+                .navbar-brand .fa { 
+                    font-size: 20px !important; 
+                    margin-right: 5px !important;
+                }
+                .navbar-brand h1 {
+                    font-size: 20px !important;
+                    color: #ffff !important;
+                }
+                .navbar-brand h1 .subtext {
+                    font-size: 15px !important;
+                    margin: 0px !important;
+                    color: #ffff !important;
+                }
+                .navbar-toggler  {
+                    font-size: 15px;
+                    padding: 0.3rem 0.6rem !important; 
+                    color: #ffff !important;
+                    border-color: #ffff !important;
+                }
+                .collapse {
+                    font-size: 20px;
+                }
+
+                /* PROFILE DESA */
+                .proDes h2 {
+                  margin-top: 0;
+                  color: #222;
+                  font-size: 18px;
+                  /* border: 2px solid blue; */
+                }
+                .proDes p {
+                  font-size: 12px;
+                  /* border: 2px solid blue; */
+                }
+                .proDes table {
+                  width: 100%;
+                  border-collapse: collapse;
+                  /* border: 2px solid blue; */
+                  font-size: 12px;
+                }
+                .proDes td {
+                  padding: 8px 0;
+                }
+                .proDes {
+                  font-weight: bold;
+                  color: #333;
+                }
+              
+                /* WISATA */
+                .mx-auto.text-center.mb-5.wisata {
+                    margin-bottom: 0px !important;
+                }
+               .containerWisata {
+                  width: 100%;
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                  padding: 15px;
+                }
+                .gridWisata {
+                  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                  height: 700px;
+                  /* padding: 10px; */
+                }
+                .cardW .info {
+                  font-size: 15px;
+                }
+
+                /* UMKM */
+                .mx-auto.text-center.mb-5.umkm {
+                    margin-bottom: 0px !important;
+                }
+                .containerUMKM {
+                  padding: 15px;
+                }
+                .gridUMKM {
+                  /* border: 2px solid blue; */
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                  height: 450px;
+                  gap: 20px;
+                }
+                .cardu .info {
+                  font-size: 15px;
+                }
+                /* FOOTER */
+                .footer {
+                    padding: 20px 10px; /* Mengurangi padding agar lebih pas */
+                }
+
+                .footer-item h4 {
+                    font-size: 16px; /* Mengecilkan ukuran heading */
+                }
+                .footer-item a {
+                    font-size: 14px; /* Mengecilkan ukuran teks */
+                }
+
+                .footer-item i {
+                    font-size: 14px; /* Mengecilkan ikon */
+                }
+
+                .footer .btn-square {
+                    width: 28px; /* Mengecilkan tombol sosial media */
+                    height: 28px;
+                    font-size: 12px;
+                    padding: 4px;
+                }
+                /* COPYRIGHT */
+                .container-fluid.copyright .container .col-md-6 {
+                    font-size: 12px;
+                }
+                .container-fluid.copyright .container .col-md-6 i, .text-white {
+                    font-size: 12px;
+                }
+              }
+
+            @media (min-width: 381px) and (max-width: 426px) {
+                .mx-auto h5 {
+                    font-size: 15px;
+                }
+                .mx-auto h1 {
+                    font-size: 19px;
+                }
+                .navbar-brand .subtext {
+                    font-size: 15px;
+                    margin: 0px !important;
+                }
+                .navbar-brand .fa {
+                    font-size: 20px !important;
+                }
+                .navbar-brand h1 {
+                    font-size: 20px !important;
+                }
+                .nav.nav-pills {
+                    flex-wrap: nowrap;
+                    overflow-x: scroll;
+                    max-width: 100%;
+                    justify-content: flex-start !important;
+                }
+                .col-12.col-sm-6 {
+                    width: 300px;
+                    margin-left: 40px;
+                }
+
+                /* PROFILE DESA */
+                .proDes h2 {
+                  font-size: 18px;
+                  /* border: 2px solid blue; */
+                }
+                .proDes p {
+                  font-size: 12px;
+                  /* border: 2px solid blue; */
+                }
+                .proDes table {
+                  width: 100%;
+                  border-collapse: collapse;
+                  /* border: 2px solid blue; */
+                  font-size: 12px;
+                }
+                
+                /* WISATA */
+                .mx-auto.text-center.mb-5.wisata {
+                    margin-bottom: 0px !important;
+                }
+               .containerWisata {
+                  padding-block: 15px !important;
+                  /* border: 2px solid red !important; */
+                  width: 100%;
+                  padding-inline: 15px;
+                }
+                .gridWisata {
+                  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                  height: 800px;
+                }
+                .cardW .info {
+                  font-size: 15px;
+                }
+
+                /* UMKM */
+                .mx-auto.text-center.mb-5.umkm {
+                    margin-bottom: 0px !important;
+                }
+                .containerUMKM {
+                  padding-block: 20px !important;
+                  padding-inline: 15px !important;
+                }
+                .gridUMKM {
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                  height: 450px;
+                  gap: 20px;
+                }
+                .cardU .info {
+                  font-size: 15px;
+                }
+            }
+            @media (max-width: 576px) {
+                .bg-breadcrumb h3 {
+                    font-size: 2rem !important;
+                }
+            }
+            @media (min-width: 427px) and (max-width: 769px){
+                /* NAVBAR */
+                .mx-auto h5 {
+                    font-size: 18px;
+                }
+                .mx-auto h1 {
+                    font-size: 23px;
+                }
+                .navbar-brand .m-0 {
+                    font-size: 25px;
+                }
+                .navbar-brand .subtext {
+                    font-size: 18px;
+                    margin: 0px !important;
+                }
+                .navbar-brand .fa {
+                    font-size: 20px !important;
+                }
+
+                /* PROFILE DESA */
+                .proDes h2 {
+                  margin-top: 0;
+                  font-size: 20px;
+                  /* border: 2px solid blue; */
+                }
+                .proDes p {
+                  font-size: 16px;
+                  /* border: 2px solid blue; */
+                }
+                .proDes table {
+                  width: 100%;
+                  border-collapse: collapse;
+                  /* border: 2px solid blue; */
+                  font-size: 14px;
+                }
+              
+                /* WISATA */
+                .mx-auto.text-center.mb-5.wisata {
+                  margin-bottom: 0px !important;
+                }
+               .containerWisata {
+                  /* border: 2px solid red !important; */
+                  width: 100%;
+                  padding: 15px !important;
+                }
+                .gridWisata {
+                  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                  height: 675px;
+                }
+                .cardW .info {
+                  font-size: 15px;
+                }
+
+                /* UMKM */
+                .mx-auto.text-center.mb-5.umkm {
+                  margin-bottom: 0px !important;
+                }
+                .containerUMKM {
+                  padding: 10px;
+                }
+                .gridUMKM {
+                  /* border: 2px solid blue; */
+                  padding: 15px;
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                  height: 450px;
+                  gap: 20px;
+                }
+                .cardu .info {
+                  font-size: 15px;
+                }
+            }
+            @media (max-width: 992px) {
+                .navbar-toggler.scrolled {
+                    color: #13357b !important;
+                    border-color: #13357b !important;
+                }
+
+                .navbar-brand h1.scrolled {
+                    color: #13357b !important;
+                    border-color: #13357b !important;
+                }
+
+                .navbar-brand h1 .subtext.scrolled {
+                    color: #13357b !important;
+                    border-color: #13357b !important;
+                    
+                }
+                .navbar-nav {
+                    background-color: #ffff;
+                    padding: 10px;
+                    border-radius: 5px;
+                }
+                .navbar-brand h1 {
+                    color: #ffff !important;
+                }
+                .navbar-toggler  {
+                    color: #ffff !important;
+                    border-color: #ffff !important;
+                }
+            }
+            @media (min-width: 1026px) and (max-width: 1441px) {
+              .text-white.display-3 .small-text.d-block {
+                font-size: 25px;
+              }
+              .text-white.display-3 {
+                font-size: 45px;
+              }
+              .mx-auto.text-center {
+                margin-bottom: 10px !important;
+              }
+              .mx-auto h5 {
+                font-size: 17px;
+              }
+              .mx-auto h1 {
+                font-size: 30px;
+              }
+              .containerProDes {
+                padding-top: 10px;
+              }
+              /* WISATA */
+              .containerWisata {
+                  /* border: 2px solid red !important; */
+                  width: 100%;
+                }
+                .gridWisata {
+                  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+                  height: 700px;
+                  padding: 15px;
+                }
+                .cardW img {
+                  height: 250px;
+                }
+                .cardW .info {
+                  font-size: 20px;
+                }
+
+                /* UMKM */
+                .gridUMKM {
+                  /* border: 2px solid blue; */
+                  padding: 15px;
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+                  height: 450px;
+                  gap: 20px;
+                }
+                .cardU .info {
+                  font-size: 20px;
+                }
+            }
+            @media (min-width: 2000px) {
+                
+                .mx-auto h5 {
+                    font-size: 35px !important;
+                }
+                .mx-auto h1 {
+                    font-size: 50px;
+                }
+                /* NAVBAR */
+                .navbar {
+                    height: 180px;
+                }
+                .navbar.navbar-expand-lg.navbar-light {
+                    height: 180px !important;
+                }
+                .navbar-brand .m-0{
+                    font-size: 50px;
+                }
+                .navbar-brand .subtext{ 
+                    font-size: 30px;
+                   /* border: 2px solid blue; */
+
+                }
+                .navbar-brand .fa {
+                    font-size: 50px !important;
+                    padding-right: 15px;
+                }
+                .navbar-nav {
+                   /* border: 2px solid blue; */
+                   height: 180px;
+                }
+
+                .navbar-nav .nav-item {
+                    font-size: 30px !important;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                }
+                .navbar-nav .nav-item.dropdown .nav-link{
+                    font-size: 30px !important;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                }
+                .dropdown-menu {
+                    font-size: 24px;
+                }
+                .container-fluid.py-5 select {
+                    width: 250px;
+                    height: 30px;
+                }
+                #categoryFilter {
+                    font-size: 1.5rem;
+                }
+                #categoryFilter option {
+                    font-size: 15px !important; /* ukuran font di dalam pilihan dropdown */
+                }
+                #map {
+                    height: 700px !important;
+                }
+                /* PROFILE DESA */
+                .containerProDes {
+                  width: 60%;
+                }
+                .proDes {
+                  padding-left: 50px;
+                }
+                .proDes h2 {
+                  font-size: 60px;
+                }
+                .proDes p {
+                  font-size: 35px;
+                }
+                .proDes td {
+                  font-size: 30px;
+                }
+                .gmbrDesa {
+                  width: 50% !important;
+                }
+
+                /* WISATA */
+               .containerWisata {
+                  overflow: hidden;
+                  width: 2500px;
+                  padding: 80px !important;
+                }
+                .gridWisata {
+                  grid-template-columns: repeat(auto-fit, minmax(850px, 1fr));
+                  height: 900px;
+                  /* padding: 15px; */
+                }
+                .cardW .info {
+                  margin-left: 4px;
+                  font-size: 30px;
+                }
+                .cardW img {
+                  height: 300px;
+                }
+
+                /* UMKM */
+                .containerUMKM {
+                  /* border: 2px solid red; */
+                  padding: 80px;
+                  margin: 25px;
+                }
+                .gridUMKM {
+                  /* border: 2px solid blue; */
+                  /* padding: 15px; */
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(700px, 1fr));
+                  height: 600px;
+                  gap: 20px;
+                }
+                .cardU img {
+                  height: 300px;
+                }
+                .cardU .info {
+                  font-size: 30px;
+                }
+
+                /* FOOTER */
+                .footer {
+                    /* border: 2px solid blue; */
+                    padding: 20px 615px; /* Mengurangi padding agar lebih pas */
+                }
+                .footer-item {
+                    width: 500px;
+                    gap: 20px;
+                }
+                .footer-item h4 {
+                    font-size: 35px; /* Mengecilkan ukuran heading */
+                }
+                .footer-item a {
+                    font-size: 30px; /* Mengecilkan ukuran teks */
+                    text-wrap: nowrap;
+
+                }
+                .footer-item i {
+                    font-size: 35px; /* Mengecilkan ikon */
+                }
+                .footer .btn-square {
+                    width: 60px; /* Mengecilkan tombol sosial media */
+                    height: 60px;
+                    font-size: 40px;
+                    padding: 4px;
+                }
+            } 
+            /* === CHATBOT FLOATING BUTTON === */
+/* === CHATBOT BUTTON + DROPDOWN === */
+#chatbot-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  background: #007bff;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  cursor: pointer;
+  z-index: 9999;
+  transition: all 0.3s ease;
+  border: none;
+}
+#chatbot-btn:hover {
+  transform: scale(1.1);
+  background: #0056b3;
+}
+#chatbot-btn i {
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* === CHATBOT BUTTON + DROPDOWN (DIGESER KE KIRI) === */
+#chatbot-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;           /* DIPINDAH KE KIRI */
+  width: 60px;
+  height: 60px;
+  background: #007bff;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  cursor: pointer;
+  z-index: 9999;
+  transition: all 0.3s ease;
+  border: none;
+}
+#chatbot-btn:hover {
+  transform: scale(1.1);
+  background: #0056b3;
+}
+#chatbot-btn i {
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* Dropdown Menu */
+#chatbot-dropdown {
+  position: fixed;
+  bottom: 90px;
+  left: 20px;           /* DIPINDAH KE KIRI */
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  overflow: hidden;
+  width: 180px;
+  z-index: 9998;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: all 0.3s ease;
+}
+#chatbot-dropdown.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+#chatbot-dropdown a {
+  display: block;
+  padding: 12px 16px;
+  color: #333;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+#chatbot-dropdown a:hover {
+  background: #f0f8ff;
+}
+#chatbot-dropdown a i {
+  margin-right: 8px;
+  width: 18px;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  #chatbot-btn {
+    width: 50px;
+    height: 50px;
+    font-size: 24px;
+    left: 15px;         /* Tetap rapi di HP */
+    bottom: 15px;
+  }
+  #chatbot-dropdown {
+    width: 160px;
+    left: 15px;
+    bottom: 75px;
+  }
+}
+    </style>
+  </head>
+
+ <!-- CHATBOT BUTTON + DROPDOWN -->
+<button id="chatbot-btn" onclick="toggleDropdown()">
+  <i class="fas fa-comments"></i>
+</button>
+
+<div id="chatbot-dropdown">
+  <a href="#" onclick="closeDropdown()">
+    <i class="fas fa-robot"></i> Chatbot
+  </a>
+  <a href="slm.html" onclick="closeDropdown()">
+    <i class="fas fa-puzzle-piece"></i> Quiz
+  </a>
+  <a href="#" onclick="closeDropdown()">
+    <i class="fas fa-map-marked-alt"></i> Map
+  </a>
+</div>
+
+<script>
+  function toggleDropdown() {
+    const dropdown = document.getElementById('chatbot-dropdown');
+    dropdown.classList.toggle('show');
+  }
+
+  function closeDropdown() {
+    document.getElementById('chatbot-dropdown').classList.remove('show');
+  }
+
+  // Tutup dropdown saat klik di luar
+  document.addEventListener('click', function(e) {
+    const btn = document.getElementById('chatbot-btn');
+    const dropdown = document.getElementById('chatbot-dropdown');
+    if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+      closeDropdown();
+    }
+  });
+</script>
+
+  <body>
+    <!-- Spinner Start -->
+    <div
+      id="spinner"
+      class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+      <div
+        class="spinner-border text-primary"
+        style="width: 3rem; height: 3rem"
+        role="status">
+        <span class="sr-only">Loading...</span>
+      </div>
+    </div>
+    <!-- Spinner End -->
+
+    
+
+    <!-- Navbar & Hero Start -->
+    <div class="container-fluid position-relative p-0">
+      <nav class="navbar navbar-expand-lg navbar-light px-4 px-lg-5 py-3 py-lg-0">
+          <a href="" class="navbar-brand p-0">
+              <h1 class="m-0 d-flex align-items-center">
+                <i class="fa fa-map-marker-alt me-2"></i>
+                <div class="kec" style="text-align: left;"> Bantar Panjang<br> <span class="subtext">Tigaraksa</span></div>
+              </h1>
+            </a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+              <span class="fa fa-bars"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+              <div class="navbar-nav ms-auto py-0">
+                  <a href="index.html" class="nav-item nav-link">Home</a>
+                  <a href="about.html" class="nav-item nav-link">Tentang Kami</a>
+                  <a href="infografis.html" class="nav-item nav-link">Infografis</a>
+                  <a href="maps.html" class="nav-item nav-link ">Maps</a>
+                  <a href="berita.html" class="nav-item nav-link">Berita</a>
+                  <div class="nav-item dropdown">
+                      <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Profile Desa</a>
+                      <div class="dropdown-menu m-0">
+                        <a href="desa.html" class="dropdown-item">Desa Bantar Panjang </a>
+                        <a href="desa.html" class="dropdown-item">Desa Cileles</a>
+                        <a href="desa.html" class="dropdown-item">Desa Cisereh</a>
+                        <a href="desa.html" class="dropdown-item">Desa Marga Sari</a>
+                        <a href="desa.html" class="dropdown-item">Desa Mata Gara</a>
+                        <a href="desa.html" class="dropdown-item">Desa Pasir Bolang</a>
+                        <a href="desa.html" class="dropdown-item">Desa Pasir Nangka</a>
+                        <a href="desa.html" class="dropdown-item">Desa Pematang</a>
+                        <a href="desa.html" class="dropdown-item">Desa Pete</a>
+                        <a href="desa.html" class="dropdown-item">Desa Sodong</a>
+                        <a href="desa.html" class="dropdown-item">Desa Tapos</a>
+                        <a href="desa.html" class="dropdown-item">Desa Tegalsari</a>
+                        <a href="desa.html" class="dropdown-item">Kelurahan Kadu Agung</a>
+                        <a href="desa.html" class="dropdown-item">Kelurahan Tigaraksa</a>
+                    </div>
+                  </div>
+              </div>
+      </nav>
+  </div>
+    <!-- Navbar & Hero End -->
+
+    <!-- Header Start -->
+    <div class="container-fluid bg-breadcrumb" style="display: flex; justify-content: center; align-items: center; height: 50vh;">
+      <h3 class="text-white display-3 mb-4 text-center">
+        <span class="small-text d-block">Desa</span>
+        Bantar Panjang
+      </h3>
+    </div>
+    <!-- Header End -->
+
+    <!-- Profil -->
+    <div class="mx-auto text-center mb-5" style="max-width: 900px; margin-top: 100px;">
+      <h5 class="section-title px-3"> perkenalkan </h5>
+      <h1 class="mb-0">Profil Desa</h1>
+    </div>
+    <div class="containerProDes">
+      <div class="proDes">
+        <h2>Bantar Panjang</h2>
+        <p><strong>Batas Desa</strong></p>
+        <table>
+          <tr>
+            <td class="highlight">Utara</td>
+            <td>Desa A</td>
+          </tr>
+          <tr>
+            <td class="highlight">Timur</td>
+            <td>Desa B</td>
+          </tr>
+          <tr>
+            <td class="highlight">Selatan</td>
+            <td>Desa C</td>
+          </tr>
+          <tr>
+            <td class="highlight">Barat</td>
+            <td>Desa D</td>
+          </tr>
+        </table>
+        <p><strong>Luas Desa:</strong> 421.000 m²</p>
+        <p><strong>Jumlah Penduduk:</strong> 1.149 Jiwa</p>
+      </div>
+
+      <div class="gmbrDesa">
+        <img
+          src="img/petakecamatan.png"
+          class="img-fluid rounded shadow-lg"
+          alt="Gambar Desa"
+        />
+      </div>
+    </div>
+    <!-- Profil end -->
+
+    <!-- Infografis start -->
+
+    <!--  Berdasarkan Dusun-->
+    <div class="container-fluid testimonial py-5" id="berdasarkan-dusun">
+        <div class="container py-5">
+            <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+              <h5 class="section-title px-3">Demografi</h5>
+              <h1 class="mb-0">Berdasarkan Dusun</h1>
+            </div>
+        </div>
+    </div>
+    <!-- END -->
+
+    <!-- Berdasarkan kelompok umur  -->
+    <div class="container-fluid testimonial py-5" id="berdasarkan-umur">
+        <div class="container py-5">
+            <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+                <h1 class="mb-0">Berdasarkan Kelompok Umur</h1>
+            </div>
+        </div>
+    </div>
+    <!-- END -->
+
+    <!-- Berdasarkan pekerjaan  -->
+    <div class="container-fluid testimonial py-5" id="berdasarkan-pekerjaan">
+        <div class="container py-5">
+            <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+                <h1 class="mb-0">Berdasarkan Pekerjaan</h1>
+            </div>
+        </div>
+    </div>
+    <!-- END -->
+
+    <!-- Berdasarkan agama  -->
+    <div class="container-fluid testimonial py-5" id="berdasarkan-agama">
+        <div class="container py-5">
+            <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+                <h1 class="mb-0">Berdasarkan Agama</h1>
+            </div>
+        </div>
+    </div>
+    <!-- END -->
+
+    <!-- Berdasarkan pendidikan  -->
+    <div class="container-fluid testimonial py-5" id="berdasarkan-pendidikan">
+        <div class="container py-5">
+            <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+                <h1 class="mb-0">Berdasarkan Pendidikan</h1>
+            </div>
+        </div>
+    </div>
+    <!-- END -->
+
+    <!-- Infografis END -->
+
+
+    <!-- Wisata start -->
+    <div class="mx-auto text-center mb-5 wisata" style="max-width: 900px; margin-top: 100px;">
+      <h5 class="section-title px-3"> Wisata </h5>
+      <h1 class="mb-0">Jelajahi Wisata Lokal</h1>
+    </div>
+    <div class="containerWisata" >
+      <div class="gridWisata">
+          <div class="cardW">
+            <a href="wisata.html">
+              <img src="img/pantai.jpg" alt="Pantai"></a>
+              <div class="info">Pantai Indah</div>
+          </div>
+          <div class="cardW">
+              <img src="img/Gunung.jpg" alt="Gunung">
+              <div class="info">Gunung Sejuk</div>
+          </div>
+          <div class="cardW">
+              <img src="img/Hutan.jpg" alt="Hutan">
+              <div class="info">Hutan Hijau</div>
+          </div>
+          <div class="cardW">
+              <img src="img/Kota.jpg" alt="Kota">
+              <div class="info">Wisata Kota</div>
+          </div>
+          <div class="cardW">
+              <img src="img/candi.jpg" alt="Candi">
+              <div class="info">Candi Bersejarah</div>
+          </div>
+          <div class="cardW">
+              <img src="img/airTerjun.jpg" alt="Air Terjun">
+              <div class="info">Air Terjun Cantik</div>
+          </div>
+      </div>
+  </div>
+
+  <!-- UMKM start -->
+  <div class="mx-auto text-center mb-5 umkm" style="max-width: 900px; margin-top: 100px;">
+    <h5 class="section-title px-3"> UMKM </h5>
+    <h1 class="mb-0">Produk Khas Daerah</h1>
+  </div>
+  <div class="containerUMKM" style="margin-bottom: 100px;"> 
+    <div class="gridUMKM">
+        <div class="cardU"onclick="showUmkmPopup('Jajanan Pasar', 'Aneka jajanan pasar khas daerah dengan cita rasa tradisional.')">
+            <img src="img/jajananPasar.jpg" alt="jajananPasar">
+            <div class="info">Jajanan Pasar</div>
+        </div>
+        <div class="cardU" onclick="showUmkmPopup('Kerajinan Tangan', 'Kerajinan tangan khas daerah dari bahan alami.')">
+            <img src="img/kerajinanRotan.jpg" alt="kerajinanRotan">
+            <div class="info">Kerajinan Tangan</div>
+        </div>
+        <div class="cardU" onclick="showUmkmPopup('Kue Tradisional', 'Aneka kue tradisional yang lezat dan khas.')">
+            <img src="img/kueTradisional.jpg" alt="kueTradisional">
+            <div class="info">Kue Tradisional</div>
+        </div>
+        <div class="cardU" onclick="showUmkmPopup('Oleh-oleh Khas Daerah', 'Berbagai oleh-oleh khas daerah yang bisa dibawa pulang.')">
+            <img src="img/olehOleh.jpg" alt="olehOleh">
+            <div class="info">Oleh-oleh Khas Daerah</div>
+        </div>
+        <div class="cardU" onclick="showUmkmPopup('Anyaman', 'Produk anyaman dari bahan alami berkualitas tinggi.')">
+            <img src="img/anyaman.jpg" alt="anyaman">
+            <div class="info">Anyaman</div>
+        </div>
+        <div class="cardU" onclick="showUmkmPopup('Anyaman', 'Produk anyaman dari bahan alami berkualitas tinggi.')">
+            <img src="img/gorengan.jpg" alt="gorengan">
+            <div class="info">Gorengan</div>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP -->
+<div class="umkm-overlay" id="umkm-overlay" onclick="closeUmkmPopup()"></div>
+<div class="umkm-popup" id="umkm-popup">
+    <h2 id="umkm-popup-title"></h2>
+    <p id="umkm-popup-content"></p>
+    <button class="close-btn" onclick="closeUmkmPopup()">Tutup</button>
+</div>
+
+    <!-- Footer Start -->
+    <div class="container-fluid footer py-5">
+      <div class="container py-5">
+        <div class="row g-5">
+          <div class="col-md-6 col-lg-6 col-xl-3">
+            <div class="footer-item d-flex flex-column">
+              <h4 class="mb-4 text-white">Hubungi Kami</h4>
+              <a href=""
+                ><i class="fas fa-home me-2"></i> 123 Street, New York, USA</a
+              >
+              <a href=""
+                ><i class="fas fa-envelope me-2"></i> info@example.com</a
+              >
+              <a href=""><i class="fas fa-phone me-2"></i> +012 345 67890</a>
+              <a href="" class="mb-3"
+                ><i class="fas fa-print me-2"></i> +012 345 67890</a
+              >
+              <div class="d-flex align-items-center">
+                <i class="fas fa-share fa-2x text-white me-2"></i>
+                <a
+                  class="btn-square btn btn-primary rounded-circle mx-1"
+                  href=""
+                  ><i class="fab fa-facebook-f"></i
+                ></a>
+                <a
+                  class="btn-square btn btn-primary rounded-circle mx-1"
+                  href=""
+                  ><i class="fab fa-twitter"></i
+                ></a>
+                <a
+                  class="btn-square btn btn-primary rounded-circle mx-1"
+                  href=""
+                  ><i class="fab fa-instagram"></i
+                ></a>
+                <a
+                  class="btn-square btn btn-primary rounded-circle mx-1"
+                  href=""
+                  ><i class="fab fa-linkedin-in"></i
+                ></a>
+              </div>
+            </div>
+          </div>
+            </div>
+          </div>
+        </div>
+    <!-- Footer End -->
+
+    <!-- Copyright Start -->
+    <div class="container-fluid copyright text-body py-4">
+      <div class="container">
+        <div class="row g-4 align-items-center">
+          <div class="col-md-6 text-center text-md-end mb-md-0">
+            <i class="fas fa-copyright me-2"></i
+            ><a class="text-white" href="#">Your Site Name</a>, All right
+            reserved.
+          </div>
+          <div class="col-md-6 text-center text-md-start">
+            <!--/*** This template is free as long as you keep the below author’s credit link/attribution link/backlink. ***/-->
+            <!--/*** If you'd like to use the template without the below author’s credit link/attribution link/backlink, ***/-->
+            <!--/*** you can purchase the Credit Removal License from "https://htmlcodex.com/credit-removal". ***/-->
+            Designed By
+            <a class="text-white" href="https://htmlcodex.com">HTML Codex</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Copyright End -->
+
+    <!-- Back to Top -->
+    <a
+      href="#"
+      class="btn btn-primary btn-primary-outline-0 btn-md-square back-to-top"
+      ><i class="fa fa-arrow-up"></i
+    ></a>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="lib/easing/easing.min.js"></script>
+    <script src="lib/waypoints/waypoints.min.js"></script>
+    <script src="lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="lib/lightbox/js/lightbox.min.js"></script>
+
+    
+    <!-- Template Javascript -->
+    <script src="js/main.js"></script>    
+    <script src="js/leaflet.js"></script>
+        
+  </body>
+  
+  <script>
+    function showUmkmPopup(title, content) {
+    let popup = document.getElementById('umkm-popup');
+    let overlay = document.getElementById('umkm-overlay');
+
+    document.getElementById('umkm-popup-title').innerText = title;
+    document.getElementById('umkm-popup-content').innerText = content;
+
+    popup.classList.add('show');
+    overlay.classList.add('show');
+}
+
+function closeUmkmPopup() {
+    let popup = document.getElementById('umkm-popup');
+    let overlay = document.getElementById('umkm-overlay');
+
+    popup.classList.remove('show');
+    overlay.classList.remove('show');
+}
+</script>
+</html>

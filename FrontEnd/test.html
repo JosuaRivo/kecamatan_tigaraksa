@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>360 Cube Viewer (4 Sisi dari 1 Gambar)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+        font-family: sans-serif;
+      }
+
+      .vrContainer {
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+      }
+
+      #viewer {
+        position: relative;
+        width: 90%;
+        max-width: 800px;
+        height: 500px;
+        overflow: hidden;
+        border-radius: 12px;
+        perspective: 1000px;
+      }
+
+      #cube {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        transform-style: preserve-3d;
+        transform: translateZ(-150px);
+      }
+
+      #cube img {
+        position: absolute;
+        width: 1024px;
+        height: 512px;
+        top: 50%;
+        left: 50%;
+        margin-top: -256px;
+        margin-left: -512px;
+        opacity: 0.95;
+        backface-visibility: hidden;
+      }
+
+      .front {
+        transform: translateZ(750px);
+      }
+
+      .right {
+        transform: rotateY(90deg) translateZ(750px);
+      }
+
+      .rear {
+        transform: rotateY(180deg) translateZ(750px);
+      }
+
+      .left {
+        transform: rotateY(-90deg) translateZ(750px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="vrContainer">
+      <div id="viewer">
+        <div id="cube">
+          <img class="front" src="" />
+          <img class="right" src="" />
+          <img class="rear" src="" />
+          <img class="left" src="" />
+        </div>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+      // Gambar panorama 360 (rasio 4:1 ideal, misal 4000x1000)
+      const imgSrc = "img/texture/makam syekh.jpg"; // Ganti dengan path gambar kamu
+      const faces = ["front", "right", "rear", "left"];
+
+      const baseImg = new Image();
+      baseImg.src = imgSrc;
+      baseImg.crossOrigin = "anonymous"; // biar bisa load file lokal saat testing
+
+      baseImg.onload = () => {
+        const faceWidth = baseImg.width / 4;
+        const faceHeight = baseImg.height;
+
+        faces.forEach((face, i) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = faceWidth;
+          canvas.height = faceHeight;
+
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(
+            baseImg,
+            i * faceWidth,
+            0,
+            faceWidth,
+            faceHeight,
+            0,
+            0,
+            faceWidth,
+            faceHeight
+          );
+
+          const dataURL = canvas.toDataURL();
+          document.querySelector(`.${face}`).src = dataURL;
+        });
+      };
+
+      // Rotasi horizontal
+      (function () {
+        let x1,
+          moving = false,
+          $viewer = $("#viewer"),
+          $cube = $("#cube"),
+          c_pitch = 0,
+          perspective = 525;
+
+        function updateRotation(x2) {
+          let dist_x = x2 - x1;
+          let pitch = (-Math.atan2(dist_x, perspective) / Math.PI) * 180;
+          c_pitch += pitch;
+          c_pitch %= 360;
+
+          $cube.css("transform", `translateZ(-150px) rotateY(${c_pitch}deg)`);
+          x1 = x2;
+        }
+
+        $viewer.on("mousedown touchstart", function (e) {
+          x1 = e.pageX || e.originalEvent.touches[0].pageX;
+          moving = true;
+          e.preventDefault();
+        });
+
+        $(document).on("mousemove touchmove", function (e) {
+          if (!moving) return;
+          const x2 = e.pageX || e.originalEvent.touches[0].pageX;
+          updateRotation(x2);
+        });
+
+        $(document).on("mouseup touchend", function () {
+          moving = false;
+        });
+      })();
+    </script>
+  </body>
+</html>

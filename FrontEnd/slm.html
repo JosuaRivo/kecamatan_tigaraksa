@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Edukasi AI</title>
+    <!-- Menggunakan Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Menggunakan Google Fonts untuk font yang lebih ramah anak -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Menambahkan font Poppins sebagai font utama */
+      body {
+        font-family: "Poppins", sans-serif;
+      }
+      /* Kelas untuk menyembunyikan elemen */
+      .hidden {
+        display: none;
+      }
+      /* Animasi transisi sederhana */
+      .screen {
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      /* Styling untuk Toast Notification */
+      #toast-notification {
+        transform: translateX(150%);
+        transition: transform 0.5s ease-in-out;
+      }
+      #toast-notification.show {
+        transform: translateX(0);
+      }
+      /* Styling untuk Modal Hasil */
+      #results-modal-bg {
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+      }
+      /* Mencegah klik di belakang modal */
+      #results-modal-bg.active {
+        pointer-events: auto;
+      }
+      .correct-answer {
+        background-color: #4ade80 !important; /* Tailwind green-400 */
+        color: white !important;
+        border-color: #22c55e !important; /* green-500 */
+      }
+      .wrong-answer {
+        background-color: #f87171 !important; /* Tailwind red-400 */
+        color: white !important;
+        border-color: #ef4444 !important; /* red-500 */
+      }
+    </style>
+  </head>
+  <body
+    class="bg-blue-50 text-gray-800 flex items-center justify-center min-h-screen p-4"
+  >
+    <div class="container mx-auto max-w-4xl">
+      <!-- Header Utama -->
+      <header class="text-center mb-8">
+        <h1
+          id="main-header"
+          class="text-4xl md:text-5xl font-bold text-blue-600"
+        >
+          Belajar Seru Bersama AI
+        </h1>
+        <p id="main-subheader" class="text-gray-500 mt-2">
+          Pilih kategori belajar yang kamu suka!
+        </p>
+      </header>
+
+      <main>
+        <!-- 0. Halaman Awal (Pemilihan Kategori Flora/Fauna) -->
+        <div id="start-screen" class="screen">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+            <!-- Tombol Fauna -->
+            <div
+              onclick="selectCategory('Fauna', 'text-indigo-600')"
+              class="bg-white p-6 rounded-2xl shadow-lg text-center cursor-pointer hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+            >
+              <div class="flex justify-center mb-4">
+                <div
+                  class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-12 w-12 text-indigo-500"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M10 3.5a.75.75 0 01.75.75v2.5a.75.75 0 01-1.5 0V4.25A.75.75 0 0110 3.5zM10 8.5a.75.75 0 01.75.75v2.5a.75.75 0 01-1.5 0V9.25A.75.75 0 0110 8.5zM10 13.5a.75.75 0 01.75.75v2.5a.75.75 0 01-1.5 0v-2.5a.75.75 0 01.75-.75zM10 2a8 8 0 100 16 8 8 0 000-16z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <h2 class="text-2xl font-bold text-indigo-600">Fauna</h2>
+              <p class="text-gray-500 text-sm mt-1">
+                Belajar tentang dunia hewan
+              </p>
+            </div>
+            <!-- Tombol Flora -->
+            <div
+              onclick="selectCategory('Flora', 'text-emerald-600')"
+              class="bg-white p-6 rounded-2xl shadow-lg text-center cursor-pointer hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+            >
+              <div class="flex justify-center mb-4">
+                <div
+                  class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-12 w-12 text-emerald-500"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M5.5 2A3.5 3.5 0 002 5.5v1.25a.75.75 0 001.5 0V5.5a2 2 0 012-2h1.25a.75.75 0 000-1.5H5.5zM14.5 2A3.5 3.5 0 0011 5.5v1.25a.75.75 0 001.5 0V5.5a2 2 0 012-2h1.25a.75.75 0 000-1.5H14.5zM2 14.5A3.5 3.5 0 005.5 18h1.25a.75.75 0 000-1.5H5.5a2 2 0 01-2-2v-1.25a.75.75 0 00-1.5 0V14.5zM18 14.5A3.5 3.5 0 0014.5 18h-1.25a.75.75 0 000 1.5H14.5a2 2 0 012-2v-1.25a.75.75 0 00-1.5 0V14.5z"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <h2 class="text-2xl font-bold text-emerald-600">Flora</h2>
+              <p class="text-gray-500 text-sm mt-1">
+                Belajar tentang dunia tumbuhan
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Halaman Utama (Pemilihan Tipe Soal) -->
+        <div id="home-screen" class="screen hidden">
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-2xl mx-auto"
+          >
+            <!-- Tombol Multiple Choice -->
+            <div
+              onclick="selectMode('Multiple Choice', 'bg-green-400')"
+              class="bg-white p-6 rounded-2xl shadow-lg text-center cursor-pointer hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+            >
+              <div class="flex justify-center mb-4">
+                <div
+                  class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-12 w-12 text-green-500"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h10a2 2 0 012 2v12a2 2 0 01-2 2z"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <h2 class="text-2xl font-bold text-green-600">Multiple Choice</h2>
+              <p class="text-gray-500 text-sm mt-1">Pilih jawaban yang benar</p>
+            </div>
+            <!-- Tombol HOTS -->
+            <div
+              onclick="selectMode('HOTS', 'bg-orange-400')"
+              class="bg-white p-6 rounded-2xl shadow-lg text-center cursor-pointer hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+            >
+              <div class="flex justify-center mb-4">
+                <div
+                  class="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-12 w-12 text-orange-500"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <h2 class="text-2xl font-bold text-orange-600">HOTS</h2>
+              <p class="text-gray-500 text-sm mt-1">
+                Asah kemampuan analisismu
+              </p>
+            </div>
+          </div>
+          <div class="text-center mt-8">
+            <button
+              onclick="backToStart()"
+              class="bg-gray-200 text-gray-700 px-6 py-2 rounded-full font-semibold hover:bg-gray-300 transition-colors"
+            >
+              &larr; Pilih Kategori Lain
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Halaman Menu Aksi (setelah memilih tipe soal) -->
+        <div id="menu-screen" class="screen hidden">
+          <div class="text-center mb-8">
+            <h2 id="menu-title" class="text-3xl font-bold"></h2>
+            <p class="text-gray-500">Sekarang, mau ngapain nih?</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div
+              onclick="viewSoal()"
+              class="bg-white p-6 rounded-2xl shadow-lg text-center cursor-pointer hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+            >
+              <h3 class="text-xl font-bold text-gray-700">Lihat Soal</h3>
+              <p class="text-gray-500 text-sm">Kerjakan soal yang ada</p>
+            </div>
+            <div
+              onclick="showGenerateScreen()"
+              class="bg-white p-6 rounded-2xl shadow-lg text-center cursor-pointer hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+            >
+              <h3 class="text-xl font-bold text-gray-700">
+                Generate Soal (AI)
+              </h3>
+              <p class="text-gray-500 text-sm">Biar AI yang buatkan soal</p>
+            </div>
+            <div
+              onclick="showEditListScreen()"
+              class="bg-white p-6 rounded-2xl shadow-lg text-center cursor-pointer hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+            >
+              <h3 class="text-xl font-bold text-gray-700">Edit Soal</h3>
+              <p class="text-gray-500 text-sm">Ubah atau tambah soal</p>
+            </div>
+          </div>
+          <div class="text-center mt-8">
+            <button
+              onclick="showScreen('menu-screen')"
+              class="bg-gray-200 text-gray-700 px-6 py-2 rounded-full font-semibold hover:bg-gray-300 transition-colors"
+            >
+              &larr; Kembali
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Halaman Tampilan Soal -->
+        <div id="soal-screen" class="screen hidden">
+          <div class="text-center mb-6">
+            <h2 id="soal-title" class="text-3xl font-bold">
+              Yuk, Kerjakan Soal!
+            </h2>
+          </div>
+          <div id="soal-list" class="space-y-6"></div>
+          <div id="soal-actions" class="text-center mt-8 space-x-4">
+            <button
+              id="mcq-results-btn"
+              onclick="showResults()"
+              class="bg-blue-500 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-600 transition-colors shadow-lg"
+            >
+              Lihat Hasil
+            </button>
+            <button
+              onclick="showScreen('menu-screen')"
+              class="bg-gray-200 text-gray-700 px-6 py-2 rounded-full font-semibold hover:bg-gray-300 transition-colors"
+            >
+              &larr; Kembali
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Halaman Generate Soal dengan AI -->
+        <div id="generate-screen" class="screen hidden">
+          <div class="text-center mb-6">
+            <h2 class="text-3xl font-bold">Buat Soal Otomatis!</h2>
+            <p
+              class="text-gray-500 flex items-center justify-center gap-2 mt-2"
+            >
+              Ditenagai oleh AI
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-6 w-6 text-blue-500"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M10 2a8 8 0 100 16 8 8 0 000-16zM5 10a1 1 0 11-2 0 1 1 0 012 0zm10 0a1 1 0 11-2 0 1 1 0 012 0zm-7 3a1 1 0 100 2h4a1 1 0 100-2H8z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </p>
+          </div>
+          <!-- Form untuk Multiple Choice -->
+          <div
+            id="mcq-generate-form"
+            class="bg-white p-8 rounded-xl shadow-lg max-w-lg mx-auto"
+          >
+            <div class="space-y-6">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label
+                    for="tingkat-mcq"
+                    class="block font-semibold mb-2 text-gray-700"
+                    >Tingkat</label
+                  >
+                  <select
+                    id="tingkat-mcq"
+                    class="w-full p-3 border border-gray-300 rounded-lg bg-white"
+                  >
+                    <option value="1">Kelas 1 SD</option>
+                    <option value="2">Kelas 2 SD</option>
+                    <option value="3">Kelas 3 SD</option>
+                    <option value="4" selected>Kelas 4 SD</option>
+                    <option value="5">Kelas 5 SD</option>
+                    <option value="6">Kelas 6 SD</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    for="detail-soal-mcq"
+                    class="block font-semibold mb-2 text-gray-700"
+                    >Detail Soal</label
+                  >
+                  <select
+                    id="detail-soal-mcq"
+                    class="w-full p-3 border border-gray-300 rounded-lg bg-white"
+                  >
+                    <!-- Opsi akan diisi oleh JavaScript -->
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label
+                  for="count-mcq"
+                  class="block font-semibold mb-2 text-gray-700"
+                  >Jumlah Soal</label
+                >
+                <input
+                  type="number"
+                  id="count-mcq"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-300"
+                  placeholder="Contoh: 5"
+                />
+              </div>
+            </div>
+          </div>
+          <!-- Form untuk HOTS -->
+          <div
+            id="hots-generate-form"
+            class="bg-white p-8 rounded-xl shadow-lg max-w-lg mx-auto hidden"
+          >
+            <div class="space-y-6">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label
+                    for="tingkat-hots"
+                    class="block font-semibold mb-2 text-gray-700"
+                    >Tingkat</label
+                  >
+                  <select
+                    id="tingkat-hots"
+                    class="w-full p-3 border border-gray-300 rounded-lg bg-white"
+                  >
+                    <option value="1">Kelas 1 SD</option>
+                    <option value="2">Kelas 2 SD</option>
+                    <option value="3">Kelas 3 SD</option>
+                    <option value="4" selected>Kelas 4 SD</option>
+                    <option value="5">Kelas 5 SD</option>
+                    <option value="6">Kelas 6 SD</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    for="detail-soal-hots"
+                    class="block font-semibold mb-2 text-gray-700"
+                    >Detail Soal</label
+                  >
+                  <select
+                    id="detail-soal-hots"
+                    class="w-full p-3 border border-gray-300 rounded-lg bg-white"
+                  >
+                    <!-- Opsi akan diisi oleh JavaScript -->
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label
+                    for="count-hots"
+                    class="block font-semibold mb-2 text-gray-700"
+                    >Jumlah Soal</label
+                  >
+                  <input
+                    type="number"
+                    id="count-hots"
+                    class="w-full p-3 border border-gray-300 rounded-lg"
+                    placeholder="3"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="level-hots"
+                    class="block font-semibold mb-2 text-gray-700"
+                    >Level</label
+                  >
+                  <select
+                    id="level-hots"
+                    class="w-full p-3 border border-gray-300 rounded-lg bg-white"
+                  >
+                    <option value="Mudah">Mudah</option>
+                    <option value="Sedang" selected>Sedang</option>
+                    <option value="Susah">Susah</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Tombol Generate Umum -->
+          <div class="max-w-lg mx-auto mt-6">
+            <button
+              id="generate-btn"
+              class="w-full bg-green-500 text-white font-bold text-lg p-4 rounded-lg hover:bg-green-600 transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-3 disabled:bg-gray-400"
+            >
+              <span id="generate-btn-text">Generate!</span>
+              <svg
+                id="loading-spinner"
+                class="animate-spin h-5 w-5 text-white hidden"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="text-center mt-8">
+            <button
+              onclick="showScreen('menu-screen')"
+              class="bg-gray-200 text-gray-700 px-6 py-2 rounded-full font-semibold hover:bg-gray-300 transition-colors"
+            >
+              &larr; Kembali
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. Halaman Daftar Soal untuk Diedit -->
+        <div id="edit-list-screen" class="screen hidden">
+          <div class="text-center mb-6">
+            <h2 id="edit-list-title" class="text-3xl font-bold">Kelola Soal</h2>
+            <p class="text-gray-500">Edit atau hapus soal yang sudah ada.</p>
+          </div>
+          <div id="edit-soal-container" class="space-y-4">
+            <!-- Daftar soal untuk diedit akan dirender di sini -->
+          </div>
+          <div class="text-center mt-8">
+            <button
+              onclick="showScreen('menu-screen')"
+              class="bg-gray-200 text-gray-700 px-6 py-2 rounded-full font-semibold hover:bg-gray-300 transition-colors"
+            >
+              &larr; Kembali ke Menu
+            </button>
+          </div>
+        </div>
+
+        <!-- 6. Halaman Form Edit Soal MCQ -->
+        <div id="edit-form-screen" class="screen hidden">
+          <div class="text-center mb-6">
+            <h2 class="text-3xl font-bold">Edit Soal Multiple Choice</h2>
+          </div>
+          <div class="bg-white p-8 rounded-xl shadow-lg max-w-lg mx-auto">
+            <div class="space-y-4">
+              <input type="hidden" id="edit-soal-index" />
+              <div>
+                <label class="block font-semibold mb-2">Pertanyaan</label>
+                <textarea
+                  id="edit-question"
+                  rows="3"
+                  class="w-full p-3 border rounded-lg"
+                ></textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block font-semibold mb-1">Pilihan A</label>
+                  <input
+                    type="text"
+                    id="edit-option-0"
+                    class="w-full p-2 border rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Pilihan B</label>
+                  <input
+                    type="text"
+                    id="edit-option-1"
+                    class="w-full p-2 border rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Pilihan C</label>
+                  <input
+                    type="text"
+                    id="edit-option-2"
+                    class="w-full p-2 border rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Pilihan D</label>
+                  <input
+                    type="text"
+                    id="edit-option-3"
+                    class="w-full p-2 border rounded-lg"
+                  />
+                </div>
+              </div>
+              <div>
+                <label
+                  for="edit-correct-answer"
+                  class="block font-semibold mb-2"
+                  >Jawaban Benar</label
+                >
+                <select
+                  id="edit-correct-answer"
+                  class="w-full p-3 border rounded-lg"
+                >
+                  <!-- Options will be populated by JS -->
+                </select>
+              </div>
+              <div class="flex gap-4 pt-4">
+                <button
+                  onclick="saveMcqSoal()"
+                  class="w-full bg-blue-500 text-white font-bold text-lg p-3 rounded-lg hover:bg-blue-600 transition-colors"
+                >
+                  Simpan Perubahan
+                </button>
+                <button
+                  onclick="showEditListScreen()"
+                  class="w-1/3 bg-gray-200 text-gray-700 font-bold p-3 rounded-lg hover:bg-gray-300 transition-colors"
+                >
+                  Batal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. Halaman Form Edit Soal HOTS -->
+        <div id="edit-hots-form-screen" class="screen hidden">
+          <div class="text-center mb-6">
+            <h2 class="text-3xl font-bold">Edit Soal HOTS</h2>
+          </div>
+          <div class="bg-white p-8 rounded-xl shadow-lg max-w-lg mx-auto">
+            <div class="space-y-4">
+              <input type="hidden" id="edit-hots-soal-index" />
+              <div>
+                <label class="block font-semibold mb-2">Pertanyaan</label>
+                <textarea
+                  id="edit-hots-question"
+                  rows="4"
+                  class="w-full p-3 border rounded-lg"
+                ></textarea>
+              </div>
+              <div>
+                <label class="block font-semibold mb-2">Kunci Jawaban</label>
+                <textarea
+                  id="edit-hots-answer"
+                  rows="4"
+                  class="w-full p-3 border rounded-lg"
+                ></textarea>
+              </div>
+              <div class="flex gap-4 pt-4">
+                <button
+                  onclick="saveHotsSoal()"
+                  class="w-full bg-blue-500 text-white font-bold text-lg p-3 rounded-lg hover:bg-blue-600 transition-colors"
+                >
+                  Simpan Perubahan
+                </button>
+                <button
+                  onclick="showEditListScreen()"
+                  class="w-1/3 bg-gray-200 text-gray-700 font-bold p-3 rounded-lg hover:bg-gray-300 transition-colors"
+                >
+                  Batal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Toast Notification & Modal Hasil -->
+    <div
+      id="toast-notification"
+      class="fixed bottom-5 right-5 text-white py-3 px-6 rounded-lg shadow-xl z-50"
+    >
+      <p id="toast-message"></p>
+    </div>
+    <div
+      id="results-modal-bg"
+      class="fixed inset-0 hidden items-center justify-center z-40"
+    >
+      <div
+        id="results-modal"
+        class="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full transform transition-all scale-95 opacity-0"
+      >
+        <h2 class="text-3xl font-bold text-blue-600 mb-4">Hasil Kamu!</h2>
+        <div class="space-y-4 text-lg">
+          <div
+            class="flex justify-between items-center bg-green-100 p-4 rounded-lg"
+          >
+            <span class="font-semibold text-green-800">Jawaban Benar</span>
+            <span id="correct-count" class="font-bold text-2xl text-green-600"
+              >0</span
+            >
+          </div>
+          <div
+            class="flex justify-between items-center bg-red-100 p-4 rounded-lg"
+          >
+            <span class="font-semibold text-red-800">Jawaban Salah</span>
+            <span id="wrong-count" class="font-bold text-2xl text-red-600"
+              >0</span
+            >
+          </div>
+        </div>
+        <button
+          onclick="closeResults()"
+          class="mt-8 bg-blue-500 text-white w-full py-3 rounded-lg font-bold hover:bg-blue-600 transition-colors"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // === DATABASE SEMENTARA (JavaScript Array) ===
+      let mcqSoalList = [];
+      let hotsSoalList = [];
+      let currentCategory = "";
+      let currentMode = "";
+      let userAnswers = {};
+      const screens = [
+        "start-screen",
+        "home-screen",
+        "menu-screen",
+        "soal-screen",
+        "generate-screen",
+        "edit-list-screen",
+        "edit-form-screen",
+        "edit-hots-form-screen",
+      ];
+
+      // Data statis dari backend Python untuk HOTS (Fauna - Angsa)
+      const hotsTopicsFauna = [
+        "peran kolam dalam pemeliharaan angsa",
+        "sifat teritorial dan protektif angsa jantan",
+        "proses bertelur dan mengeram angsa betina",
+        "perawatan anak angsa setelah menetas",
+        "pemilihan bibit dan desain kandang angsa",
+        "manfaat ekonomi dari budidaya angsa",
+        "pengaruh pakan berprotein terhadap pertumbuhan angsa",
+        "strategi mengurangi agresivitas angsa terhadap manusia",
+        "keuntungan angsa sebagai unggas tahan penyakit",
+        "penggunaan pakan hijauan seperti rumput gajah untuk serat",
+      ];
+
+      const explanationsFauna = {
+        "peran kolam dalam pemeliharaan angsa":
+          "Kolam khusus diperlukan untuk menciptakan lingkungan alami yang mendukung perilaku angsa sebagai unggas air, mencegah mereka memangsa ikan peliharaan lain, dan memastikan ketersediaan air bersih yang dapat meningkatkan kesehatan serta produktivitas mereka dalam jangka panjang.",
+        "sifat teritorial dan protektif angsa jantan":
+          "Angsa jantan menunjukkan sifat protektif dan agresif saat menjaga betina atau anak-anaknya, membutuhkan pendekatan interaksi rutin seperti mengangkat atau mengusap untuk menenangkan, yang juga membantu membangun kepercayaan dan mengurangi potensi konflik.",
+        "proses bertelur dan mengeram angsa betina":
+          "Angsa betina membuat sarang di cekungan tanah dan merontokkan bulu halusnya sebagai tanda mengeram, dengan sarang yang harus dijaga dari panas matahari langsung atau hujan untuk menjaga suhu dan kelembapan ideal selama 28-35 hari hingga telur menetas.",
+        "perawatan anak angsa setelah menetas":
+          "Anak angsa membutuhkan tempat hangat dengan lampu penerangan untuk menjaga suhu tubuh mereka, serta pakan berprotein tinggi seperti tepung ikan, jagung, dan dedak halus yang diberikan sejak 24 jam pertama untuk mendukung pertumbuhan cepat hingga mencapai dewasa dalam 1-2 bulan.",
+        "pemilihan bibit dan desain kandang angsa":
+          "Pemilihan bibit harus disesuaikan dengan tujuan ternak, seperti produksi telur atau daging, sementara kandang ideal terbuat dari kayu atau bambu dengan ventilasi cukup, atap genteng untuk perlindungan, dan lantai semen yang mudah dibersihkan demi kesehatan angsa.",
+        "manfaat ekonomi dari budidaya angsa":
+          "Angsa menghasilkan telur dan daging yang bernilai jual tinggi, menawarkan peluang usaha menjanjikan bagi peternak pemula dengan modal awal yang relatif terjangkau dan keuntungan yang dapat mencapai puluhan juta jika dikelola dengan baik.",
+        "pengaruh pakan berprotein terhadap pertumbuhan angsa":
+          "Pakan berprotein tinggi seperti tepung ikan, jagung, dan dedak halus sangat memengaruhi pertumbuhan angsa, terutama pada anak-anak yang baru menetas, dengan nutrisi ini mendukung perkembangan cepat dan kekuatan tubuh hingga mencapai ukuran dewasa.",
+        "strategi mengurangi agresivitas angsa terhadap manusia":
+          "Membiasakan interaksi harian dengan angsa, seperti memberi makan atau mendekat secara perlahan, membantu menciptakan hubungan harmonis, mengurangi ketakutan mereka terhadap manusia, dan mencegah serangan yang tidak diinginkan.",
+        "keuntungan angsa sebagai unggas tahan penyakit":
+          "Angsa memiliki ketahanan alami terhadap penyakit, meminimalkan biaya perawatan medis dan membuatnya mudah dipelihara bahkan oleh peternak pemula, sehingga meningkatkan efisiensi dan profitabilitas dalam budidaya.",
+        "penggunaan pakan hijauan seperti rumput gajah untuk serat":
+          "Pakan hijauan seperti rumput gajah yang dipotong kecil menyediakan serat esensial yang mendukung pencernaan angsa, mempercepat pertumbuhan mereka dengan cara alami, dan mengurangi ketergantungan pada pakan tambahan yang mahal.",
+      };
+
+      // Data statis dari backend Python untuk Multiple Choice (Flora - Cabai)
+      const mcqTopicsFlora = [
+        "pemisahan tanaman cabai dari tanaman hias",
+        "pemilihan bibit cabai yang tepat",
+        "komposisi media tanam ideal untuk cabai",
+        "pemupukan dasar dengan NPK Mutiara untuk cabai",
+        "teknik pemotongan pucuk tanaman cabai",
+        "kebutuhan sinar matahari dan jarak polybag cabai",
+        "pembersihan gulma dan drainase tanaman cabai",
+        "penggunaan mulsa plastik dalam budidaya cabai",
+        "pemangkasan daun tua dan tunas air cabai",
+        "keuntungan ekonomi budidaya tanaman cabai",
+      ];
+
+      const explanationsFlora = {
+        "pemisahan tanaman cabai dari tanaman hias":
+          "Cabai perlu dipisahkan dari tanaman hias karena rentan terhadap hama yang mudah menular.",
+        "pemilihan bibit cabai yang tepat":
+          "Pilih bibit berukuran sedang di toko tanaman agar mudah dirawat.",
+        "komposisi media tanam ideal untuk cabai":
+          "Media tanam ideal terdiri dari campuran tanah, sekam, dan pupuk kandang.",
+        "pemupukan dasar dengan NPK Mutiara untuk cabai":
+          "NPK Mutiara penting untuk pertumbuhan batang, daun, dan akar yang seimbang.",
+        "teknik pemotongan pucuk tanaman cabai":
+          "Pemotongan pucuk dilakukan pada tinggi 30 cm untuk memperbanyak cabang.",
+        "kebutuhan sinar matahari dan jarak polybag cabai":
+          "Cabai membutuhkan sinar matahari cukup dan jarak polybag yang tidak terlalu rapat.",
+        "pembersihan gulma dan drainase tanaman cabai":
+          "Pembersihan gulma rutin dan drainase baik mencegah genangan air.",
+        "penggunaan mulsa plastik dalam budidaya cabai":
+          "Mulsa plastik menjaga kelembapan tanah dan menghambat gulma.",
+        "pemangkasan daun tua dan tunas air cabai":
+          "Pemangkasan daun tua dan tunas air memfokuskan energi pada pembuahan.",
+        "keuntungan ekonomi budidaya tanaman cabai":
+          "Budidaya cabai memberikan panen berkualitas tinggi dan peluang usaha menguntungkan.",
+      };
+
+      const questionStartersMcq = [
+        "Apa yang terbaik untuk mendukung",
+        "Apa yang terbaik untuk meningkatkan",
+        "Apa yang terbaik untuk memastikan",
+        "Manakah yang paling tepat untuk mengatasi",
+        "Manakah yang paling tepat untuk mengoptimalkan",
+        "Manakah yang paling tepat untuk mengembangkan",
+        "Bagaimana cara menjaga",
+        "Bagaimana cara meningkatkan",
+        "Bagaimana cara mengatur",
+      ];
+
+      // Data untuk HOTS (Fauna)
+      const questionStartersHots = [
+        "Bagaimana kamu akan menganalisis",
+        "Bagaimana kamu akan mendesain",
+        "Bagaimana kamu akan memprediksi",
+        "Bagaimana kamu akan mengevaluasi",
+        "Apa yang terjadi jika kamu meningkatkan",
+        "Apa yang terjadi jika kamu mengubah",
+        "Apa yang terjadi jika kamu mengoptimalkan",
+        "Dengan data ini, jelaskan bagaimana mengembangkan",
+        "Dengan data ini, jelaskan bagaimana mengintegrasikan",
+        "Dengan data ini, jelaskan bagaimana menerapkan",
+        "Buat hipotesis tentang bagaimana memengaruhi",
+        "Buat hipotesis tentang bagaimana mendukung",
+        "Buat hipotesis tentang bagaimana menghambat",
+      ];
+
+      const randomContextsHots = [
+        "dalam lingkungan alami",
+        "untuk peternak pemula",
+        "berdasarkan kebutuhan ekonomi",
+        "dari perspektif perawatan",
+        "dengan fokus pada keberlanjutan",
+      ];
+
+      // === FUNGSI NAVIGASI & TAMPILAN ===
+      function showScreen(screenId) {
+        screens.forEach((id) =>
+          document
+            .getElementById(id)
+            ?.classList.toggle("hidden", id !== screenId)
+        );
+      }
+
+      function selectCategory(category, colorClass) {
+        currentCategory = category;
+        document.getElementById(
+          "main-header"
+        ).innerHTML = `Belajar Tentang <span class="${colorClass}">${category}</span>`;
+        document.getElementById("main-subheader").textContent =
+          "Pilih mode belajar yang kamu suka!";
+        showScreen("home-screen");
+      }
+
+      function backToStart() {
+        currentCategory = "";
+        document.getElementById("main-header").textContent =
+          "Belajar Seru Bersama AI";
+        document.getElementById("main-subheader").textContent =
+          "Pilih kategori belajar yang kamu suka!";
+        showScreen("start-screen");
+      }
+
+      function selectMode(mode, colorClass) {
+        currentMode = mode;
+        document.getElementById(
+          "menu-title"
+        ).innerHTML = `Mode <span class="text-transparent bg-clip-text ${colorClass
+          .replace("bg-", "bg-gradient-to-r from-")
+          .replace("-400", "-500 to-blue-500")}">${mode}</span>`;
+        showScreen("menu-screen");
+      }
+
+      function showGenerateScreen() {
+        const mcqForm = document.getElementById("mcq-generate-form");
+        const hotsForm = document.getElementById("hots-generate-form");
+
+        if (currentMode === "Multiple Choice") {
+          mcqForm.classList.remove("hidden");
+          hotsForm.classList.add("hidden");
+
+          const detailSoalDropdown = document.getElementById("detail-soal-mcq");
+          detailSoalDropdown.innerHTML = "";
+
+          let options = [];
+          if (currentCategory === "Flora") {
+            options = ["Cabai"];
+          } else {
+            options = ["Angsa"];
+          }
+
+          options.forEach((optionText) => {
+            const option = document.createElement("option");
+            option.value = optionText;
+            option.textContent = optionText;
+            detailSoalDropdown.appendChild(option);
+          });
+        } else if (currentMode === "HOTS") {
+          mcqForm.classList.add("hidden");
+          hotsForm.classList.remove("hidden");
+
+          const detailSoalDropdown =
+            document.getElementById("detail-soal-hots");
+          detailSoalDropdown.innerHTML = "";
+
+          let options = [];
+          if (currentCategory === "Flora") {
+            options = ["Cabai"];
+          } else {
+            options = ["Angsa"];
+          }
+
+          options.forEach((optionText) => {
+            const option = document.createElement("option");
+            option.value = optionText;
+            option.textContent = optionText;
+            detailSoalDropdown.appendChild(option);
+          });
+        } else {
+          showToast(
+            `Fitur generate soal belum tersedia untuk mode ${currentMode}.`,
+            "error"
+          );
+          return;
+        }
+        showScreen("generate-screen");
+      }
+
+      function showToast(message, type = "success") {
+        const toast = document.getElementById("toast-notification");
+        document.getElementById("toast-message").textContent = message;
+        toast.className = `fixed bottom-5 right-5 text-white py-3 px-6 rounded-lg shadow-xl z-50 ${
+          type === "success" ? "bg-green-500" : "bg-red-500"
+        }`;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function viewSoal() {
+        if (currentMode === "Multiple Choice") {
+          renderMcqSoalList();
+        } else if (currentMode === "HOTS") {
+          renderHotsSoalList();
+        }
+        showScreen("soal-screen");
+      }
+
+      // === FUNGSI LOGIKA KUIS ===
+      function renderMcqSoalList() {
+        const soalListContainer = document.getElementById("soal-list");
+        soalListContainer.innerHTML = "";
+        document.getElementById(
+          "soal-title"
+        ).textContent = `Soal Multiple Choice`;
+        userAnswers = {};
+        document.getElementById("soal-actions").classList.remove("hidden");
+        document.getElementById("mcq-results-btn").classList.remove("hidden");
+
+        mcqSoalList.forEach((soal, index) => {
+          const optionsHtml = soal.options
+            .map(
+              (option, i) =>
+                `<button onclick="checkAnswer(this, ${index}, '${option.replace(
+                  /'/g,
+                  "\\'"
+                )}')" class="bg-blue-100 text-blue-800 p-3 rounded-lg hover:bg-blue-200 transition text-left">${String.fromCharCode(
+                  65 + i
+                )}. ${option}</button>`
+            )
+            .join("");
+
+          const soalCard = `
+                    <div id="soal-${index}" class="bg-white p-6 rounded-xl shadow-md border-l-4 border-green-400">
+                        <p class="font-semibold text-lg mb-4">${index + 1}. ${
+            soal.question
+          }</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${optionsHtml}</div>
+                    </div>`;
+          soalListContainer.innerHTML += soalCard;
+        });
+        if (mcqSoalList.length === 0) {
+          soalListContainer.innerHTML =
+            '<p class="text-center text-gray-500">Belum ada soal. Coba buat dengan AI!</p>';
+        }
+      }
+
+      function renderHotsSoalList() {
+        const soalListContainer = document.getElementById("soal-list");
+        soalListContainer.innerHTML = "";
+        document.getElementById("soal-title").textContent = `Soal HOTS`;
+        document.getElementById("soal-actions").classList.remove("hidden");
+        document.getElementById("mcq-results-btn").classList.add("hidden");
+
+        if (hotsSoalList.length === 0) {
+          soalListContainer.innerHTML =
+            '<p class="text-center text-gray-500">Belum ada soal HOTS. Coba buat dulu ya!</p>';
+          return;
+        }
+
+        hotsSoalList.forEach((soal, index) => {
+          const soalCard = `
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-orange-400">
+                        <p class="font-semibold text-lg mb-4">${index + 1}. ${
+            soal.question
+          }</p>
+                        <textarea id="hots-answer-${index}" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-300" rows="5" placeholder="Ketik jawaban analitismu di sini..."></textarea>
+                        <div class="mt-4 flex flex-wrap gap-3 items-center">
+                            <button id="hots-submit-${index}" onclick="submitHotsAnswer(${index})" class="bg-blue-500 text-white px-5 py-2 rounded-lg font-semibold hover:bg-blue-600 transition-colors flex items-center gap-2">
+                                <span id="hots-submit-text-${index}">Submit</span>
+                                <svg id="hots-submit-spinner-${index}" class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            </button>
+                            <button onclick="toggleHotsKeyAnswer(${index})" class="bg-green-500 text-white px-5 py-2 rounded-lg font-semibold hover:bg-green-600 transition-colors">
+                                Lihat Kunci Jawaban
+                            </button>
+                        </div>
+                        <div id="hots-score-display-${index}" class="mt-4 p-4 bg-blue-50 rounded-lg hidden border border-blue-200">
+                             <!-- Hasil Skor AI akan ditampilkan di sini -->
+                        </div>
+                        <div id="hots-key-answer-${index}" class="mt-4 p-4 bg-green-50 rounded-lg hidden border border-green-200">
+                            <h4 class="font-bold mb-2 text-green-800">Kunci Jawaban:</h4>
+                            <p class="text-green-700 whitespace-pre-wrap">${
+                              soal.answer
+                            }</p>
+                        </div>
+                    </div>`;
+          soalListContainer.innerHTML += soalCard;
+        });
+      }
+
+      async function submitHotsAnswer(index) {
+        const answerText = document.getElementById(`hots-answer-${index}`);
+        const submitBtn = document.getElementById(`hots-submit-${index}`);
+        const submitBtnText = document.getElementById(
+          `hots-submit-text-${index}`
+        );
+        const submitSpinner = document.getElementById(
+          `hots-submit-spinner-${index}`
+        );
+        const keyAnswer = hotsSoalList[index].answer;
+        const userAnswer = answerText.value;
+
+        if (userAnswer.trim() === "") {
+          showToast("Jawaban tidak boleh kosong!", "error");
+          return;
+        }
+
+        answerText.disabled = true;
+        submitBtn.disabled = true;
+        submitBtnText.textContent = "Menilai...";
+        submitSpinner.classList.remove("hidden");
+
+        try {
+          const result = evaluateAnswer(userAnswer, keyAnswer);
+          const scoreDisplay = document.getElementById(
+            `hots-score-display-${index}`
+          );
+
+          let scoreColor = "text-red-600";
+          if (result.score >= 75) {
+            scoreColor = "text-green-600";
+          } else if (result.score >= 50) {
+            scoreColor = "text-yellow-600";
+          }
+
+          scoreDisplay.innerHTML = `
+                    <h4 class="font-bold mb-2 text-blue-800">Hasil Penilaian AI:</h4>
+                    <p class="text-lg">Skor Kamu: <span class="font-bold ${scoreColor}">${result.score} / 100</span></p>
+                    <p class="text-gray-600 mt-2"><span class="font-semibold">Umpan Balik:</span> ${result.feedback}</p>
+                `;
+          scoreDisplay.classList.remove("hidden");
+          showToast("Jawaban berhasil dinilai!");
+        } catch (error) {
+          showToast("Gagal menilai jawaban, coba lagi.", "error");
+          answerText.disabled = false;
+          submitBtn.disabled = false;
+        } finally {
+          submitBtnText.textContent = "Tersubmit";
+          submitSpinner.classList.add("hidden");
+        }
+      }
+
+      function evaluateAnswer(userAnswer, keyAnswer) {
+        userAnswer = userAnswer.toLowerCase().trim();
+        keyAnswer = keyAnswer.toLowerCase().trim();
+
+        // Kasus 1: Jawaban tidak valid
+        if (
+          ["aaaa", "abab", "1234"].includes(userAnswer) ||
+          userAnswer.length < 5 ||
+          !/[a-z]/.test(userAnswer)
+        ) {
+          return {
+            score: 0,
+            feedback: "Jawaban dianggap tidak valid atau tidak bermakna.",
+          };
+        }
+
+        // Kasus 2: Cek kemiripan dengan kunci jawaban
+        const userWords = userAnswer
+          .split(/\s+/)
+          .filter((word) => word.length > 2);
+        const keyWords = keyAnswer
+          .split(/\s+/)
+          .filter((word) => word.length > 2);
+        const commonWords = userWords.filter((word) => keyWords.includes(word));
+        const wordSimilarity =
+          commonWords.length / Math.max(keyWords.length, 1);
+
+        // Kasus 3: Jika mirip atau sama dengan kunci jawaban
+        if (userAnswer === keyAnswer || wordSimilarity > 0.8) {
+          return {
+            score: 100,
+            feedback: "Jawaban sangat mirip atau sama dengan kunci jawaban.",
+          };
+        }
+
+        // Kasus 4: Evaluasi berdasarkan nalar/logika
+        const contextKeywords = [
+          "angsa",
+          "kolam",
+          "sarang",
+          "pakan",
+          "protein",
+          "kandang",
+          "pertumbuhan",
+          "ekonomi",
+          "interaksi",
+        ];
+        const userKeywords = userWords.filter((word) =>
+          contextKeywords.includes(word)
+        );
+        if (userWords.length > 5 && userKeywords.length > 0) {
+          const logicScore = Math.min(80, 20 + wordSimilarity * 60);
+          return {
+            score: logicScore,
+            feedback: `Jawaban menunjukkan nalar dengan ${userKeywords.length} kata kontekstual. Skor berdasarkan kemiripan: ${logicScore}%.`,
+          };
+        }
+
+        return {
+          score: 0,
+          feedback:
+            "Jawaban tidak menunjukkan nalar yang cukup atau kurang relevan.",
+        };
+      }
+
+      function toggleHotsKeyAnswer(index) {
+        document
+          .getElementById(`hots-key-answer-${index}`)
+          .classList.toggle("hidden");
+      }
+
+      function checkAnswer(button, questionIndex, selectedAnswer) {
+        const question = mcqSoalList[questionIndex];
+        userAnswers[questionIndex] = selectedAnswer;
+
+        const isCorrect =
+          selectedAnswer.toLowerCase() === question.answer.toLowerCase();
+
+        button.classList.add(isCorrect ? "correct-answer" : "wrong-answer");
+
+        const questionCard = document.getElementById(`soal-${questionIndex}`);
+        const buttons = questionCard.querySelectorAll("button");
+        buttons.forEach((btn) => {
+          btn.disabled = true;
+          if (!isCorrect && btn.innerText.includes(question.answer)) {
+            btn.classList.add("correct-answer");
+          }
+        });
+      }
+
+      function showResults() {
+        let correctCount = 0,
+          wrongCount = 0;
+        mcqSoalList.forEach((soal, i) => {
+          if (userAnswers.hasOwnProperty(i)) {
+            userAnswers[i].toLowerCase() === soal.answer.toLowerCase()
+              ? correctCount++
+              : wrongCount++;
+          }
+        });
+
+        document.getElementById("correct-count").textContent = correctCount;
+        document.getElementById("wrong-count").textContent = wrongCount;
+
+        const modalBg = document.getElementById("results-modal-bg");
+        const modal = document.getElementById("results-modal");
+        modalBg.classList.remove("hidden");
+        modalBg.classList.add("flex");
+        setTimeout(() => modal.classList.remove("scale-95", "opacity-0"), 10);
+      }
+
+      function closeResults() {
+        const modalBg = document.getElementById("results-modal-bg");
+        const modal = document.getElementById("results-modal");
+        modal.classList.add("scale-95", "opacity-0");
+        setTimeout(() => {
+          modalBg.classList.add("hidden");
+          modalBg.classList.remove("flex");
+        }, 300);
+      }
+
+      // === FUNGSI EDIT & HAPUS SOAL ===
+      function showEditListScreen() {
+        if (currentMode === "Multiple Choice") {
+          renderMcqEditList();
+        } else if (currentMode === "HOTS") {
+          renderHotsEditList();
+        }
+        showScreen("edit-list-screen");
+      }
+
+      function renderMcqEditList() {
+        const container = document.getElementById("edit-soal-container");
+        document.getElementById("edit-list-title").textContent =
+          "Kelola Soal Multiple Choice";
+        container.innerHTML = "";
+        mcqSoalList.forEach((soal, index) => {
+          const item = document.createElement("div");
+          item.className =
+            "bg-white p-4 rounded-lg shadow flex justify-between items-center";
+          item.innerHTML = `
+                    <p class="flex-1 truncate pr-4">${index + 1}. ${
+            soal.question
+          }</p>
+                    <div class="flex-shrink-0 flex gap-2">
+                        <button onclick="editMcqSoal(${index})" class="bg-yellow-400 text-white px-4 py-2 rounded-lg hover:bg-yellow-500 text-sm font-semibold">Edit</button>
+                        <button onclick="deleteMcqSoal(${index})" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 text-sm font-semibold">Hapus</button>
+                    </div>
+                `;
+          container.appendChild(item);
+        });
+        if (mcqSoalList.length === 0) {
+          container.innerHTML =
+            '<p class="text-center text-gray-500">Tidak ada soal untuk diedit.</p>';
+        }
+      }
+
+      function deleteMcqSoal(index) {
+        mcqSoalList.splice(index, 1);
+        showToast("Soal berhasil dihapus!", "success");
+        renderMcqEditList();
+      }
+
+      function editMcqSoal(index) {
+        const soal = mcqSoalList[index];
+        document.getElementById("edit-soal-index").value = index;
+        document.getElementById("edit-question").value = soal.question;
+        const answerSelect = document.getElementById("edit-correct-answer");
+        answerSelect.innerHTML = "";
+
+        soal.options.forEach((option, i) => {
+          document.getElementById(`edit-option-${i}`).value = option;
+          const optionElement = document.createElement("option");
+          optionElement.value = option;
+          optionElement.textContent = `Pilihan ${String.fromCharCode(
+            65 + i
+          )}: ${option}`;
+          if (option.toLowerCase() === soal.answer.toLowerCase()) {
+            optionElement.selected = true;
+          }
+          answerSelect.appendChild(optionElement);
+        });
+        showScreen("edit-form-screen");
+      }
+
+      function saveMcqSoal() {
+        const index = document.getElementById("edit-soal-index").value;
+        const updatedSoal = {
+          question: document.getElementById("edit-question").value,
+          options: [
+            document.getElementById("edit-option-0").value,
+            document.getElementById("edit-option-1").value,
+            document.getElementById("edit-option-2").value,
+            document.getElementById("edit-option-3").value,
+          ],
+          answer: document.getElementById("edit-correct-answer").value,
+        };
+
+        mcqSoalList[index] = updatedSoal;
+        showToast("Soal berhasil diperbarui!", "success");
+        showEditListScreen();
+      }
+
+      function renderHotsEditList() {
+        const container = document.getElementById("edit-soal-container");
+        document.getElementById("edit-list-title").textContent =
+          "Kelola Soal HOTS";
+        container.innerHTML = "";
+        hotsSoalList.forEach((soal, index) => {
+          const item = document.createElement("div");
+          item.className =
+            "bg-white p-4 rounded-lg shadow flex justify-between items-center";
+          item.innerHTML = `
+                    <p class="flex-1 truncate pr-4">${index + 1}. ${
+            soal.question
+          }</p>
+                    <div class="flex-shrink-0 flex gap-2">
+                        <button onclick="editHotsSoal(${index})" class="bg-yellow-400 text-white px-4 py-2 rounded-lg hover:bg-yellow-500 text-sm font-semibold">Edit</button>
+                        <button onclick="deleteHotsSoal(${index})" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 text-sm font-semibold">Hapus</button>
+                    </div>
+                `;
+          container.appendChild(item);
+        });
+        if (hotsSoalList.length === 0) {
+          container.innerHTML =
+            '<p class="text-center text-gray-500">Tidak ada soal HOTS untuk diedit.</p>';
+        }
+      }
+
+      function deleteHotsSoal(index) {
+        hotsSoalList.splice(index, 1);
+        showToast("Soal HOTS berhasil dihapus!", "success");
+        renderHotsEditList();
+      }
+
+      function editHotsSoal(index) {
+        const soal = hotsSoalList[index];
+        document.getElementById("edit-hots-soal-index").value = index;
+        document.getElementById("edit-hots-question").value = soal.question;
+        document.getElementById("edit-hots-answer").value = soal.answer;
+        showScreen("edit-hots-form-screen");
+      }
+
+      function saveHotsSoal() {
+        const index = document.getElementById("edit-hots-soal-index").value;
+        const updatedSoal = {
+          question: document.getElementById("edit-hots-question").value,
+          answer: document.getElementById("edit-hots-answer").value,
+        };
+        hotsSoalList[index] = updatedSoal;
+        showToast("Soal HOTS berhasil diperbarui!", "success");
+        showEditListScreen();
+      }
+
+      // === FUNGSI GENERATE SOAL DENGAN AI ===
+      async function handleGenerateSoal() {
+        const generateBtn = document.getElementById("generate-btn");
+        const btnText = document.getElementById("generate-btn-text");
+        const spinner = document.getElementById("loading-spinner");
+        generateBtn.disabled = true;
+        btnText.textContent = "Membuat soal...";
+        spinner.classList.remove("hidden");
+
+        try {
+          if (currentMode === "Multiple Choice") {
+            await generateMcqSoal();
+          } else if (currentMode === "HOTS") {
+            await generateHotsSoalAI();
+          }
+        } finally {
+          generateBtn.disabled = false;
+          btnText.textContent = "Generate!";
+          spinner.classList.add("hidden");
+        }
+      }
+
+      async function generateMcqSoal() {
+        const tingkat = document.getElementById("tingkat-mcq").value;
+        const detailSoal = document.getElementById("detail-soal-mcq").value;
+        const count = parseInt(document.getElementById("count-mcq").value);
+
+        if (!detailSoal || !count || count <= 0) {
+          showToast("Detail soal dan jumlah soal harus diisi!", "error");
+          return;
+        }
+
+        if (
+          currentCategory === "Flora" &&
+          detailSoal.toLowerCase() !== "cabai"
+        ) {
+          showToast('Detail soal harus "Cabai" untuk kategori Flora', "error");
+          return;
+        }
+
+        if (count > mcqTopicsFlora.length) {
+          showToast(`Maksimum ${mcqTopicsFlora.length} soal tersedia`, "error");
+          return;
+        }
+
+        // Generate soal Multiple Choice berdasarkan mcqTopicsFlora
+        const selectedTopics = mcqTopicsFlora
+          .sort(() => 0.5 - Math.random())
+          .slice(0, count);
+        const newQuestions = selectedTopics.map((topic) => {
+          const randomStarter =
+            questionStartersMcq[
+              Math.floor(Math.random() * questionStartersMcq.length)
+            ];
+          const question = `${randomStarter} ${topic}?`;
+          let options = [];
+          let correctAnswer;
+
+          // Menentukan opsi berdasarkan topik (dari fallback Python)
+          if (topic === "pemisahan tanaman cabai dari tanaman hias") {
+            options = [
+              "Menempatkan cabai di pekarangan terpisah",
+              "Menggabungkan dengan tanaman hias",
+              "Menanam di area yang sama",
+              "Mengabaikan risiko hama",
+            ];
+            correctAnswer = "Menempatkan cabai di pekarangan terpisah";
+          } else if (topic === "pemilihan bibit cabai yang tepat") {
+            options = [
+              "Memilih bibit berukuran sedang",
+              "Memilih bibit terlalu tinggi",
+              "Memilih bibit yang sudah berbuah",
+              "Mengabaikan ukuran bibit",
+            ];
+            correctAnswer = "Memilih bibit berukuran sedang";
+          } else if (topic === "komposisi media tanam ideal untuk cabai") {
+            options = [
+              "Campuran tanah, sekam, dan pupuk kandang",
+              "Hanya menggunakan tanah merah",
+              "Tanah murni tanpa campuran",
+              "Media tanam tanpa pupuk",
+            ];
+            correctAnswer = "Campuran tanah, sekam, dan pupuk kandang";
+          } else {
+            const baseText = explanationsFlora[topic];
+            options = [
+              baseText,
+              "Mengabaikan perawatan rutin",
+              "Tidak memberikan pupuk",
+              "Menanam terlalu rapat",
+            ];
+            correctAnswer = baseText;
+          }
+
+          // Acak opsi
+          options = options.sort(() => 0.5 - Math.random());
+
+          return {
+            question: question,
+            options: options,
+            answer: correctAnswer,
+          };
+        });
+
+        mcqSoalList.push(...newQuestions);
+        showToast(
+          `Sukses! ${newQuestions.length} soal Multiple Choice baru ditambahkan.`
+        );
+        document.getElementById("count-mcq").value = "";
+        setTimeout(viewSoal, 1500);
+      }
+
+      async function generateHotsSoalAI() {
+        const tingkat = document.getElementById("tingkat-hots").value;
+        const detailSoal = document.getElementById("detail-soal-hots").value;
+        const count = parseInt(document.getElementById("count-hots").value);
+        const level = document.getElementById("level-hots").value;
+
+        if (!detailSoal || !count || count <= 0) {
+          showToast("Detail soal dan jumlah soal harus diisi!", "error");
+          return;
+        }
+
+        if (
+          currentCategory === "Fauna" &&
+          detailSoal.toLowerCase() !== "angsa"
+        ) {
+          showToast('Detail soal harus "Angsa" untuk kategori Fauna', "error");
+          return;
+        }
+
+        if (count > hotsTopicsFauna.length) {
+          showToast(
+            `Maksimum ${hotsTopicsFauna.length} soal tersedia`,
+            "error"
+          );
+          return;
+        }
+
+        // Generate soal HOTS berdasarkan hotsTopicsFauna
+        const selectedTopics = hotsTopicsFauna
+          .sort(() => 0.5 - Math.random())
+          .slice(0, count);
+        const newQuestions = selectedTopics.map((topic) => {
+          const randomStarter =
+            questionStartersHots[
+              Math.floor(Math.random() * questionStartersHots.length)
+            ];
+          const randomContext =
+            randomContextsHots[
+              Math.floor(Math.random() * randomContextsHots.length)
+            ];
+          const question = `${randomStarter} ${topic} ${randomContext}?`;
+          return {
+            question: question,
+            answer: explanationsFauna[topic],
+          };
+        });
+
+        hotsSoalList.push(...newQuestions);
+        showToast(`Sukses! ${newQuestions.length} soal HOTS baru ditambahkan.`);
+        document.getElementById("count-hots").value = "";
+        setTimeout(viewSoal, 1500);
+      }
+
+      // === EVENT LISTENERS ===
+      document.addEventListener("DOMContentLoaded", () => {
+        showScreen("start-screen");
+        document
+          .getElementById("generate-btn")
+          .addEventListener("click", handleGenerateSoal);
+      });
+    </script>
+  </body>
+</html>
